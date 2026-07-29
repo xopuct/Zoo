@@ -1,0 +1,56 @@
+name: Dummy CI Pipeline
+
+on:
+  workflow_dispatch:
+
+  # Позволит протестировать workflow в учебной ветке,
+  # не дожидаясь переноса файла в master.
+  push:
+    branches:
+      - github-actions-training
+    paths:
+      - ".github/workflows/ci-demo.yml"
+      - "scripts/ci/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Create dummy build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run dummy build script
+        run: ./scripts/ci/build_dummy.sh
+
+      - name: Show build information
+        run: cat artifacts/build-info.txt
+
+      - name: Upload dummy artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dummy-build
+          path: artifacts/
+          retention-days: 7
+
+  verify:
+    name: Verify dummy build
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Download dummy artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dummy-build
+          path: downloaded-artifact
+
+      - name: Show downloaded files
+        run: find downloaded-artifact -type f -maxdepth 2 -print
+
+      - name: Read build information
+        run: cat downloaded-artifact/build-info.txt
