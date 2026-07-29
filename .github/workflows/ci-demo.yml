@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Run dummy build script
         run: ./scripts/ci/build_dummy.sh
@@ -31,7 +31,7 @@ jobs:
         run: cat artifacts/build-info.txt
 
       - name: Upload dummy artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dummy-build
           path: artifacts/
@@ -44,7 +44,7 @@ jobs:
 
     steps:
       - name: Download dummy artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dummy-build
           path: downloaded-artifact
