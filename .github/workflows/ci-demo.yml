@@ -38,9 +38,13 @@ jobs:
           retention-days: 7
 
   verify:
-    name: Verify dummy build
+    name: Verify dummy build in staging
     runs-on: ubuntu-latest
     needs: build
+    environment: staging
+
+    env:
+      CI_DEMO_TOKEN: ${{ secrets.CI_DEMO_TOKEN }}
 
     steps:
       - name: Download dummy artifact
@@ -54,6 +58,17 @@ jobs:
 
       - name: Read build information
         run: cat downloaded-artifact/build-info.txt
+
+      - name: Validate repository secret
+        shell: bash
+        run: |
+          if [[ -z "${CI_DEMO_TOKEN}" ]]; then
+            echo "::error::CI_DEMO_TOKEN is not configured"
+            exit 1
+          fi
+
+          echo "Repository secret is available."
+          echo "Staging verification completed."
 
 
 
