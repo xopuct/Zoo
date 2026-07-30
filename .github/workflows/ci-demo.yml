@@ -10,6 +10,7 @@ on:
       - github-actions-training
     paths:
       - ".github/workflows/ci-demo.yml"
+      - ".github/workflows/reusable-dummy-build.yml"
       - "scripts/ci/**"
 
 permissions:
@@ -17,25 +18,11 @@ permissions:
 
 jobs:
   build:
-    name: Create dummy build
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Run dummy build script
-        run: ./scripts/ci/build_dummy.sh
-
-      - name: Show build information
-        run: cat artifacts/build-info.txt
-
-      - name: Upload dummy artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: dummy-build
-          path: artifacts/
-          retention-days: 7
+    name: Call reusable dummy build
+    uses: ./.github/workflows/reusable-dummy-build.yml
+    with:
+      artifact-name: dummy-build
+      retention-days: 7
 
   verify:
     name: Verify dummy build in staging

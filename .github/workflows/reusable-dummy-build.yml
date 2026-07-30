@@ -1,0 +1,38 @@
+name: Reusable Dummy Build
+
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        description: Name of the uploaded build artifact
+        required: false
+        type: string
+        default: dummy-build
+
+      retention-days:
+        description: Artifact retention period
+        required: false
+        type: number
+        default: 7
+
+jobs:
+  build:
+    name: Create reusable dummy build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Run dummy build script
+        run: ./scripts/ci/build_dummy.sh
+
+      - name: Show build information
+        run: cat artifacts/build-info.txt
+
+      - name: Upload dummy artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: artifacts/
+          retention-days: ${{ inputs.retention-days }}
